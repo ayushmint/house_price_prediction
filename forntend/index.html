@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>House Price Predictor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+        }
+
+        .container {
+            width: 420px;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.25);
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #cccccc;
+            margin-bottom: 25px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: none;
+            outline: none;
+            background: #1e1e1e;
+            color: white;
+            font-size: 14px;
+        }
+
+        input::placeholder {
+            color: #aaaaaa;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #00f260, #0575e6);
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.6);
+        }
+
+        .result {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #00ffcc;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🏠 House Price Predictor</h1>
+    <p class="subtitle">Enter area details to estimate house price</p>
+
+    <form id="predictionForm">
+        <input type="number" step="any" id="income" placeholder="Avg. Area Income" required>
+        <input type="number" step="any" id="age" placeholder="Avg. Area House Age" required>
+        <input type="number" step="any" id="rooms" placeholder="Avg. Area Number of Rooms" required>
+        <input type="number" step="any" id="bedrooms" placeholder="Avg. Area Number of Bedrooms" required>
+        <input type="number" step="any" id="population" placeholder="Area Population" required>
+
+        <button type="submit">Predict Price</button>
+    </form>
+
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+    document.getElementById("predictionForm").addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        const data = {
+            avg_area_income: document.getElementById("income").value,
+            avg_area_house_age: document.getElementById("age").value,
+            avg_area_number_of_rooms: document.getElementById("rooms").value,
+            avg_area_number_of_bedrooms: document.getElementById("bedrooms").value,
+            area_population: document.getElementById("population").value
+        };
+
+        // 🔗 Replace URL with your backend API endpoint
+        fetch("http://127.0.0.1:5000/predict", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(result => {
+            document.getElementById("result").innerHTML =
+                `Estimated Price: ₹ ${Number(result.predicted_price).toLocaleString()}`;
+        })
+        .catch(error => {
+            document.getElementById("result").innerHTML =
+                "❌ Error connecting to server";
+        });
+    });
+</script>
+
+</body>
+</html>
